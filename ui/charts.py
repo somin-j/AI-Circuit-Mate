@@ -121,14 +121,17 @@ def bode_chart(r, c, target_fc, load_r=None):
 def benchmark_success_chart(table):
     """시나리오별 성공률 (방법별 막대)."""
     fig = go.Figure()
-    xs = [f"{t:,} Hz" for t in table["target_hz"]]
+    # "20,000 Hz"처럼 긴 글자는 기울어져 축 제목·범례와 겹치므로 "20 kHz"처럼 짧게 표기한다.
+    xs = [fmt_si(t, "Hz") for t in table["target_hz"]]
     for method, name in METHODS.items():
         fig.add_trace(go.Bar(x=xs, y=table[name], name=name, marker_color=COLORS[method],
                              hovertemplate=name + ": %{y:.0f}%<extra></extra>"))
     fig.update_layout(barmode="group")
-    fig.update_xaxes(title="목표 차단주파수 시나리오")
+    fig.update_xaxes(title="목표 차단주파수 시나리오", tickangle=0, tickfont=dict(size=11))
     fig.update_yaxes(title="성공률 (%)", range=[0, 105])
-    return _layout(fig, height=360, title="시나리오별 목표 도달 성공률 (20회 이내, ±2%)")
+    _layout(fig, height=380, title="시나리오별 목표 도달 성공률 (20회 이내, ±2%)")
+    fig.update_layout(legend=dict(y=-0.28))
+    return fig
 
 
 def benchmark_curve_chart(df, max_trials):
